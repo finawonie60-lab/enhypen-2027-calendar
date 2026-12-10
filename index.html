@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENHYPEN 2027 — Daily Affirmation Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #09080c;
+      --bg-card: #131118;
+      --bg-elevated: #1c1824;
+      --accent-crimson: #8b1e3f;
+      --accent-glow: #c92a54;
+      --accent-silver: #d6d3e0;
+      --text-primary: #f5f3f7;
+      --text-muted: #9e97ad;
+      --border-subtle: rgba(214, 211, 224, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #1b1019 0%, var(--bg-main) 55%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .subtitle-top {
+      font-size: 11px;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--accent-glow);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 26px;
+      letter-spacing: 2px;
+      color: var(--text-primary);
+      text-shadow: 0 0 20px rgba(201, 42, 84, 0.35);
+    }
+
+    .header-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Month Navigation */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.94);
+      background: var(--accent-crimson);
+    }
+
+    .month-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select#monthSelect {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      outline: none;
+      text-align: center;
+    }
+
+    select#monthSelect option {
+      background: #16131d;
+      color: var(--text-primary);
+    }
+
+    /* Calendar Grid */
+    .calendar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 16px 12px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .weekdays div:first-child {
+      color: var(--accent-glow);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 1.18;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .day-cell:hover, .day-cell:active {
+      transform: translateY(-2px);
+      border-color: var(--accent-glow);
+      box-shadow: 0 4px 14px rgba(201, 42, 84, 0.28);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border: none;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .day-num {
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 2;
+      color: var(--text-primary);
+    }
+
+    .day-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      z-index: 2;
+    }
+
+    .day-initial {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-crimson), #3b1228);
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .day-member-tag {
+      font-size: 8.5px;
+      color: var(--text-muted);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Footer Note */
+    .footer-tip {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Modal Popup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 8, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(165deg, #191522 0%, #0f0d14 100%);
+      border: 1px solid rgba(201, 42, 84, 0.38);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(15, 13, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-box {
+      width: 100%;
+      height: 255px;
+      background: radial-gradient(circle at center, #2d1423 0%, #120f18 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .photo-placeholder .monogram {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-size: 26px;
+      color: var(--accent-silver);
+      background: rgba(139, 30, 63, 0.18);
+    }
+
+    .photo-placeholder p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .change-photo-btn {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(15, 13, 20, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-body {
+      padding: 20px 22px 24px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .date-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent-glow);
+    }
+
+    .member-name {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .quote-text {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #f0edf5;
+      font-style: italic;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--accent-glow);
+      padding: 12px 14px;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 10px;
+    }
+
+    .quote-source {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .translate-btn {
+      flex: 1;
+      background: linear-gradient(135deg, var(--accent-crimson), #5e132b);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .translate-btn:active {
+      transform: scale(0.98);
+    }
+
+    .edit-toggle-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .edit-quote-box {
+      display: none;
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .edit-quote-box label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .edit-quote-box textarea {
+      width: 100%;
+      background: #0c0a10;
+      color: #fff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    .edit-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .reset-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 0 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="subtitle-top">ENHYPEN • 2027 EDITION</div>
+      <h1>DARK MOON CALENDAR</h1>
+      <p class="header-desc">Ketuk tanggal mana saja untuk pesan afirmasi hari ini</p>
+    </header>
+
+    <div class="month-bar">
+      <button class="nav-btn" id="prevMonth" aria-label="Bulan sebelumnya">&#10094;</button>
+      <div class="month-select-wrap">
+        <select id="monthSelect" aria-label="Pilih Bulan"></select>
+      </div>
+      <button class="nav-btn" id="nextMonth" aria-label="Bulan berikutnya">&#10095;</button>
+    </div>
+
+    <div class="calendar-card">
+      <div class="weekdays">
+        <div>Min</div>
+        <div>Sen</div>
+        <div>Sel</div>
+        <div>Rab</div>
+        <div>Kam</div>
+        <div>Jum</div>
+        <div>Sab</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+
+    <p class="footer-tip">
+      Klik tanggal untuk membaca afirmasi (EN/ID), ganti foto member, atau edit kata-kata langsung di layar.
+    </p>
+        <p class="footer-creator" style="margin-top: 10px; text-align: center; font-size: 11.5px; color: var(--accent-silver); letter-spacing: 0.6px;">
+      Created with &#10084; by <strong style="color: var(--accent-glow);">finawonie</strong>
+    </p>
+  </div>
+
+  <!-- Modal Kartu Tanggal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <button class="close-modal" id="closeModal" aria-label="Tutup">&times;</button>
+
+      <div class="photo-box" id="photoBox">
+        <!-- Diisi dinamis lewat JS -->
+      </div>
+      <input type="file" id="photoInput" accept="image/*" hidden />
+
+      <div class="modal-body">
+        <div class="meta-row">
+          <span class="date-badge" id="modalDate">1 JANUARI 2027</span>
+        </div>
+        <div class="member-name" id="modalMember">JUNGWON</div>
+        <div class="quote-text" id="modalQuote"></div>
+        <div class="quote-source" id="modalSource"></div>
+
+        <div class="action-row">
+          <button class="translate-btn" id="toggleLangBtn">Terjemahkan ke Indonesia</button>
+          <button class="edit-toggle-btn" id="editQuoteBtn">Edit Kata</button>
+        </div>
+
+        <div class="edit-quote-box" id="editQuoteBox">
+          <label for="editEnInput">Afirmasi (English):</label>
+          <textarea id="editEnInput" rows="3"></textarea>
+
+          <label for="editIdInput">Terjemahan (Indonesia):</label>
+          <textarea id="editIdInput" rows="3"></textarea>
+
+          <div class="edit-actions">
+            <button id="saveQuoteBtn" class="translate-btn" style="padding:9px; font-size:12px;">Simpan Perubahan</button>
+            <button id="resetQuoteBtn" class="reset-btn">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BAGIAN EDIT DATA (Kamu bebas ubah foto bawaan & tambah kutipan di sini)
+    // =========================================================================
+    const DEFAULT_PHOTOS = {
+      "Jungwon": "",
+      "Jay": "",
+      "Jake": "",
+      "Sunghoon": "",
+      "Sunoo": "",
+      "Ni-ki": ""
+    };
+
+    const AFFIRMATIONS = [
+      {
+        member: "Jungwon",
+        en: "I hope you never feel indifferent to the happiness you have right now. Even small moments today are worth cherishing.",
+        id: "Aku harap kamu nggak pernah merasa biasa saja terhadap kebahagiaan yang kamu punya sekarang. Momen kecil hari ini pun berharga untuk disyukuri.",
+        source: "Terinspirasi dari wawancara Weverse Magazine Jungwon"
+      },
+      {
+        member: "Jay",
+        en: "It's okay to make mistakes. We're all human beings—take a breath and keep moving forward.",
+        id: "Nggak apa-apa kok kalau bikin kesalahan. Kita semua kan cuma manusia biasa—tarik napas sebentar dan terus melangkah ya.",
+        source: "Kutipan wawancara Weverse Magazine Jay"
+      },
+      {
+        member: "Jake",
+        en: "Whatever you're worried about right now, remember that worrying doesn't solve anything. You're doing better than you think.",
+        id: "Apa pun yang lagi kamu khawatirin sekarang, ingat ya kalau khawatir nggak bakal nyelesain apa-apa. Kamu sudah berproses jauh lebih baik dari yang kamu kira.",
+        source: "Pesan penyemangat Jake untuk ENGENE"
+      },
+      {
+        member: "Sunghoon",
+        en: "Always believe in yourself; it's okay to fall sometimes. Keep reaching for what your heart truly desires.",
+        id: "Selalu percaya sama dirimu sendiri; jatuh sesekali itu wajar. Teruslah kejar apa yang sungguh-sungguh diinginkan hatimu.",
+        source: "Pesan penyemangat Sunghoon"
+      },
+      {
+        member: "Sunoo",
+        en: "Stay strong and walk at your own pace. You don't need to rush—your quiet strength will carry you through.",
+        id: "Tetap kuat dan jalanin semuanya sesuai ritmemu sendiri. Nggak perlu buru-buru—kekuatan tenang dalam dirimu bakal nuntun kamu melewatinya.",
+        source: "Adaptasi pesan penguatan diri Sunoo"
+      },
+      {
+        member: "Ni-ki",
+        en: "Focus on connection, not competition. Every small effort you put in today brings you closer to where you want to be.",
+        id: "Fokuslah pada makna dan koneksi, bukan sekadar bersaing. Setiap usaha kecil yang kamu lakuin hari ini bawa kamu lebih dekat ke tujuanmu.",
+        source: "Terinspirasi dari pandangan Ni-ki tentang menari"
+      },
+      {
+        member: "Jungwon",
+        en: "Don't compare your pace with anyone else's. Taking a short pause when you're tired is also part of moving forward.",
+        id: "Jangan bandingkan langkahmu dengan orang lain. Berhenti sejenak pas lagi capek juga bagian dari proses melangkah maju kok.",
+        source: "Adaptasi pesan live Jungwon"
+      },
+      {
+        member: "Jay",
+        en: "Live your life the way you were born—stay true to yourself even on days that feel heavy.",
+        id: "Jalani hidupmu sesuai jati dirimu sendiri—tetaplah jujur pada dirimu bahkan di hari-hari yang terasa berat.",
+        source: "Terinspirasi dari motto Jay"
+      },
+      {
+        member: "Jake",
+        en: "You've already worked so hard to get to this day. Be gentle with yourself tonight.",
+        id: "Kamu sudah bekerja keras banget sampai bisa melewati hari ini. Bersikap lembutlah pada dirimu sendiri malam ini ya.",
+        source: "Afirmasi harian bertema Jake"
+      },
+      {
+        member: "Sunghoon",
+        en: "Just do it—take that first small step today, and trust that you can grow even better.",
+        id: "Lakukan saja—ambil langkah kecil pertamamu hari ini, dan percaya bahwa kamu bisa berkembang jauh lebih baik lagi.",
+        source: "Terinspirasi dari motto & wawancara Sunghoon"
+      },
+      {
+        member: "Sunoo",
+        en: "Let yourself smile a little today, even over tiny things. You deserve warmth and kindness too.",
+        id: "Izinkan dirimu tersenyum sedikit hari ini, bahkan untuk hal-hal kecil. Kamu juga pantas mendapatkan kehangatan dan kebaikan.",
+        source: "Afirmasi harian bertema Sunoo"
+      },
+      {
+        member: "Ni-ki",
+        en: "Keep practicing patiently. The quiet hours you spend building yourself will shine when the time comes.",
+        id: "Terus berlatih dengan sabar. Waktu-waktu tenang yang kamu pakai buat membangun dirimu bakal bersinar pada waktunya.",
+        source: "Afirmasi harian bertema Ni-ki"
+      }
+    ];
+
+    // =========================================================================
+    // LOGIKA KALENDER 2027
+    // =========================================================================
+    const MONTHS_ID = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    const YEAR = 2027;
+    let currentMonth = 0;
+    let activeEntry = null;
+    let activeDay = null;
+    let isIndonesian = false;
+
+    const monthSelect = document.getElementById("monthSelect");
+    const daysGrid = document.getElementById("daysGrid");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const photoBox = document.getElementById("photoBox");
+    const photoInput = document.getElementById("photoInput");
+    const modalDate = document.getElementById("modalDate");
+    const modalMember = document.getElementById("modalMember");
+    const modalQuote = document.getElementById("modalQuote");
+    const modalSource = document.getElementById("modalSource");
+    const toggleLangBtn = document.getElementById("toggleLangBtn");
+    const editQuoteBtn = document.getElementById("editQuoteBtn");
+    const editQuoteBox = document.getElementById("editQuoteBox");
+    const editEnInput = document.getElementById("editEnInput");
+    const editIdInput = document.getElementById("editIdInput");
+    const saveQuoteBtn = document.getElementById("saveQuoteBtn");
+    const resetQuoteBtn = document.getElementById("resetQuoteBtn");
+
+    MONTHS_ID.forEach((m, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${m} ${YEAR}`;
+      monthSelect.appendChild(opt);
+          function getMemberPhoto(member) {
+      const saved = localStorage.getItem(`enhypen_photo_${member}`);
+      if (saved) return saved;
+      return DEFAULT_PHOTOS[member] || "";
+    }
+
+    function getQuoteKey(month, day) {
+      return `enhypen_quote_${YEAR}_${month + 1}_${day}`;
+    }
+
+    function getCustomQuote(month, day, defaultItem) {
+      const saved = localStorage.getItem(getQuoteKey(month, day));
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          return {
+            ...defaultItem,
+            en: parsed.en || defaultItem.en,
+            id: parsed.id || defaultItem.id
+          };
+        } catch (e) {}
+      }
+      return defaultItem;
+    }
+
+    function getDayOfYear(month, day) {
+      const start = new Date(YEAR, 0, 0);
+      const current = new Date(YEAR, month, day);
+      const diff = current - start;
+      return Math.floor(diff / (1000 * 60 * 60 * 24)) - 1;
+    }
+
+    function renderCalendar() {
+      monthSelect.value = currentMonth;
+      daysGrid.innerHTML = "";
+
+      const firstDayIndex = new Date(YEAR, currentMonth, 1).getDay();
+      const totalDays = new Date(YEAR, currentMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.className = "day-cell empty";
+        daysGrid.appendChild(emptyCell);
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const doy = getDayOfYear(currentMonth, day);
+        const baseItem = AFFIRMATIONS[doy % AFFIRMATIONS.length];
+        const item = getCustomQuote(currentMonth, day, baseItem);
+        const photoUrl = getMemberPhoto(item.member);
+
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+
+        const thumbHtml = photoUrl
+          ? `<img src="${photoUrl}" alt="${item.member}" class="day-thumb" />`
+          : `<div class="day-initial">${item.member.slice(0, 2).toUpperCase()}</div>`;
+
+        cell.innerHTML = `
+          <span class="day-num">${day}</span>
+          ${thumbHtml}
+          <span class="day-member-tag">${item.member}</span>
+        `;
+
+        cell.addEventListener("click", () => openDateModal(day, item));
+        daysGrid.appendChild(cell);
+      }
+    }
+
+    function renderPhotoInModal(member) {
+      const photoUrl = getMemberPhoto(member);
+      if (photoUrl) {
+        photoBox.innerHTML = `
+          <img src="${photoUrl}" alt="${member}" />
+          <button class="change-photo-btn" id="triggerUploadBtn">Ganti Foto ${member}</button>
+        `;
+      } else {
+        photoBox.innerHTML = `
+          <div class="photo-placeholder">
+            <div class="monogram">${member.slice(0, 2).toUpperCase()}</div>
+            <p>Belum ada foto ${member}</p>
+          </div>
+          <button class="change-photo-btn" id="triggerUploadBtn">+ Pasang Foto ${member}</button>
+        `;
+      }
+
+      document.getElementById("triggerUploadBtn").addEventListener("click", () => {
+        photoInput.click();
+      });
+    }
+
+    function updateQuoteDisplay() {
+      if (!activeEntry) return;
+      modalQuote.textContent = isIndonesian
+        ? `"${activeEntry.id}"`
+        : `"${activeEntry.en}"`;
+      toggleLangBtn.textContent = isIndonesian
+        ? "Lihat Bahasa Inggris (EN)"
+        : "Terjemahkan ke Indonesia";
+    }
+
+    function openDateModal(day, item) {
+      activeDay = day;
+      activeEntry = getCustomQuote(currentMonth, day, item);
+      isIndonesian = false;
+      editQuoteBox.style.display = "none";
+
+      modalDate.textContent = `${day} ${MONTHS_ID[currentMonth].toUpperCase()} ${YEAR}`;
+      modalMember.textContent = activeEntry.member.toUpperCase();
+      modalSource.textContent = `Catatan: ${activeEntry.source}`;
+
+      renderPhotoInModal(activeEntry.member);
+      updateQuoteDisplay();
+      modalBackdrop.classList.add("open");
+    }
+
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file || !activeEntry) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          localStorage.setItem(`enhypen_photo_${activeEntry.member}`, event.target.result);
+          renderPhotoInModal(activeEntry.member);
+          renderCalendar();
+        } catch (err) {
+          alert("Ukuran foto terlalu besar untuk disimpan otomatis di browser. Coba pilih foto yang ukurannya lebih kecil ya!");
+        }
+      };
+      reader.readAsDataURL(file);
+      photoInput.value = "";
+    });
+
+    toggleLangBtn.addEventListener("click", () => {
+      isIndonesian = !isIndonesian;
+      updateQuoteDisplay();
+    });
+
+    editQuoteBtn.addEventListener("click", () => {
+      if (!activeEntry) return;
+      const isHidden = editQuoteBox.style.display === "none";
+      editQuoteBox.style.display = isHidden ? "block" : "none";
+      if (isHidden) {
+        editEnInput.value = activeEntry.en;
+        editIdInput.value = activeEntry.id;
+      }
+    });
+
+    saveQuoteBtn.addEventListener("click", () => {
+      if (!activeEntry || activeDay === null) return;
+      const newEn = editEnInput.value.trim();
+      const newId = editIdInput.value.trim();
+      if (!newEn || !newId) return;
+
+      localStorage.setItem(getQuoteKey(currentMonth, activeDay), JSON.stringify({
+        en: newEn,
+        id: newId
+      }));
+
+      activeEntry = { ...activeEntry, en: newEn, id: newId };
+      updateQuoteDisplay();
+      editQuoteBox.style.display = "none";
+    });
+
+    resetQuoteBtn.addEventListener("click", () => {
+      if (activeDay === null) return;
+      localStorage.removeItem(getQuoteKey(currentMonth, activeDay));
+      const doy = getDayOfYear(currentMonth, activeDay);
+      activeEntry = AFFIRMATIONS[doy % AFFIRMATIONS.length];
+      updateQuoteDisplay();
+      editQuoteBox.style.display = "none";
+    });
+
+    document.getElementById("closeModal").addEventListener("click", () => {
+      modalBackdrop.classList.remove("open");
+    });
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) {
+        modalBackdrop.classList.remove("open");
+      }
+    });
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      currentMonth = (currentMonth - 1 + 12) % 12;
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      currentMonth = (currentMonth + 1) % 12;
+      renderCalendar();
+    });
+
+    monthSelect.addEventListener("change", (e) => {
+      currentMonth = parseInt(e.target.value, 10);
+      renderCalendar();
+    });
+
+    renderCalendar();
+  </script>
+</body>
+</html>
